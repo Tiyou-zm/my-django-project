@@ -1,11 +1,10 @@
+import os
+
 import requests
-import json
-from django.conf import settings
 
 class BaiduSearchService:
     """百度联网搜索服务"""
     def __init__(self):
-        self.api_key = "bce-v3/ALTAK-dn5jkrhyUtC2yQt0MDgyg/a4bde42959ab65cb2611277fabf976defb4738a8"
         # 使用百度搜索API
         self.search_url = "https://sp0.baidu.com/5a1Fazu8AA54nxGko9WTAnF6hhy/su"
 
@@ -41,12 +40,15 @@ class BaiduSearchService:
 
 class DeepSeekService:
     def __init__(self):
-        self.api_key = "sk-ce8acd402f334402a3541f9cf3d881bf"
+        self.api_key = os.environ.get("DEEPSEEK_API_KEY", "").strip()
         self.base_url = "https://api.deepseek.com/v1"
         self.baidu_search = BaiduSearchService()
 
     def analyze_note(self, note_content):
         """分析笔记内容并提供优化建议 - 增强版"""
+        if not self.api_key:
+            return self._get_default_analysis(note_content)
+
         try:
             # 首先进行联网搜索，获取相关背景信息
             search_query = self._extract_search_keywords(note_content)
@@ -90,6 +92,9 @@ class DeepSeekService:
 
     def optimize_content(self, original_content):
         """优化笔记内容 - 增强版"""
+        if not self.api_key:
+            return original_content
+
         try:
             # 联网搜索获取最新信息
             search_query = self._extract_search_keywords(original_content)
@@ -345,7 +350,7 @@ class DeepSeekService:
         analysis = f"""
 # 🤖 AI学习导师的温馨分析
 
-亲爱的学习者，你好！👋 虽然现在网络连接有些小问题，但我依然可以为你提供一些基础的学习建议！
+亲爱的学习者，你好！👋 暂时无法使用在线分析，我先为你提供一些基础的学习建议！
 
 ## 📊 笔记基本信息
 
